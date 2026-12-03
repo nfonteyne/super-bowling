@@ -94,73 +94,36 @@
 <!-- ======================================================= -->
 <section id="equipes" class="teams-section reveal">
   <h2 class="section-title">Uniquement des équipes de strikers !</h2>
-  <p class="section-sub">Noms provisoires. Comme leur niveau.</p>
+  <p class="section-sub"></p>
 
-  <div class="teams-grid">
-    <div class="team-card" style="--accent:#ff3d9a">
-      <h3>Équipe 1</h3>
-      <p class="team-motto">« Toujours la poche de droite... »</p>
-      <div class="members">
-        <span class="chip">Participant 1</span>
-        <span class="chip">Participant 2</span>
-        <span class="chip">Participant 3</span>
-      </div>
-    </div>
-
-    <div class="team-card" style="--accent:#36e2ff">
-      <h3>Équipe 2</h3>
-      <p class="team-motto">« T'inquiètes, je setup un sprike... »</p>
-      <div class="members">
-        <span class="chip">Participant 4</span>
-        <span class="chip">Participant 5</span>
-        <span class="chip">Participant 6</span>
-      </div>
-    </div>
-
-    <div class="team-card" style="--accent:#ffd23d">
-      <h3>Équipe 3</h3>
-      <p class="team-motto">« Favoris sur papier. On verra. »</p>
-      <div class="members">
-        <span class="chip">Participant 7</span>
-        <span class="chip">Participant 8</span>
-        <span class="chip">Participant 9</span>
-      </div>
-    </div>
-
-    <div class="team-card" style="--accent:#7cff6b">
-      <h3>Équipe 4</h3>
-      <p class="team-motto">« Intimidation avant le score. »</p>
-      <div class="members">
-        <span class="chip">Participant 10</span>
-        <span class="chip">Participant 11</span>
-        <span class="chip">Participant 12</span>
-      </div>
-    </div>
-  </div>
+  <div class="teams-grid" id="teams-grid"></div>
+  <p class="empty-state" id="teams-empty" hidden>Aucune équipe pour l'instant — à toi d'ouvrir le bal juste en dessous !</p>
 </section>
 
 <!-- ======================================================= -->
 <!-- PARTICIPANTS                                             -->
 <!-- ======================================================= -->
 <section id="participants" class="participants-section reveal">
-  <h2 class="section-title">🙋 Déjà sur la liste</h2>
-  <p class="section-sub">Les meilleurs des meilleurs.</p>
+  <h2 class="section-title">🙋 Rejoins la liste</h2>
+  <p class="section-sub">Ton prénom, ton équipe (existante ou toute neuve), et c'est parti.</p>
 
-  <div class="participants-wall">
-    <span class="tag">✅ Participant 1</span>
-    <span class="tag">✅ Participant 2</span>
-    <span class="tag">✅ Participant 3</span>
-    <span class="tag">✅ Participant 4</span>
-    <span class="tag">✅ Participant 5</span>
-    <span class="tag">✅ Participant 6</span>
-    <span class="tag">✅ Participant 7</span>
-    <span class="tag">✅ Participant 8</span>
-    <span class="tag">✅ Participant 9</span>
-    <span class="tag">✅ Participant 10</span>
-    <span class="tag">✅ Participant 11</span>
-    <span class="tag">✅ Participant 12</span>
-    <span class="tag maybe">❔ Toi, peut-être ?</span>
-  </div>
+  <form id="register-form" class="register-form" novalidate>
+    <input type="text" id="reg-name" placeholder="Ton prénom" maxlength="40" autocomplete="off" required>
+
+    <select id="reg-team-select">
+      <option value="">+ Créer une nouvelle équipe</option>
+    </select>
+
+    <input type="text" id="reg-new-team" placeholder="Nom de ta nouvelle équipe" maxlength="40">
+    <input type="text" id="reg-team-motto" placeholder="Phrase de ton équipe (optionnel)" maxlength="80">
+
+    <button type="submit" class="ics-btn">🎳 Je m'inscris</button>
+
+    <p class="reg-message" id="reg-message" hidden></p>
+  </form>
+
+  <div class="participants-wall" id="participants-wall"></div>
+  <p class="empty-state" id="participants-empty" hidden>Personne pour l'instant... Sois le premier ou la première à t'inscrire !</p>
 </section>
 
 <!-- ======================================================= -->

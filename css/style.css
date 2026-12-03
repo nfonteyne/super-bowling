@@ -26,6 +26,7 @@ body{
   font-family: var(--font-body);
   overflow-x: hidden;
   position: relative;
+  color-scheme: dark;
 }
 
 h1,h2,h3{ font-family: var(--font-title); letter-spacing: .5px; margin:0; }
@@ -444,9 +445,64 @@ section{
   font-weight: 600;
 }
 
-.tag.maybe{
-  border-color: rgba(255,210,61,.35);
-  color: var(--yellow);
+
+/* ---------------------------------------------------------
+   Formulaire d'inscription
+   --------------------------------------------------------- */
+.register-form{
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem;
+  justify-content: center;
+  align-items: center;
+  max-width: 700px;
+  margin: 0 auto 1.5rem;
+}
+
+.register-form input[type="text"],
+.register-form select{
+  background: var(--bg-panel);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  padding: .7rem 1.1rem;
+  font-family: var(--font-body);
+  font-size: .9rem;
+  color: var(--text);
+  min-width: 180px;
+  flex: 1 1 180px;
+}
+
+.register-form input[type="text"]::placeholder{ color: var(--text-dim); }
+
+.register-form input:focus,
+.register-form select:focus{
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.register-form button{
+  flex: 0 0 auto;
+  margin-top: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.reg-message{
+  width: 100%;
+  margin: .4rem 0 0;
+  text-align: center;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.reg-message-success{ color: var(--green); }
+.reg-message-error{ color: var(--pink); }
+
+.empty-state{
+  text-align: center;
+  color: var(--text-dim);
+  font-style: italic;
+  font-size: .9rem;
 }
 
 /* ---------------------------------------------------------

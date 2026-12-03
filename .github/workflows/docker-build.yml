@@ -11,6 +11,8 @@ on:
       - 'Dockerfile'
       - 'nginx.conf'
       - 'super-bowling.ics'
+      - 'api/**'
+      - 'db/**'
       - '.github/workflows/docker-build.yml'
   pull_request:
     branches: [ main ]
@@ -22,7 +24,6 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   secrets-scan:
@@ -42,10 +43,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build:
-    name: Build & scan de vulnérabilités
+    name: Build & scan de vulnérabilités (${{ matrix.name }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    strategy:
+      matrix:
+        include:
+          - name: web
+            context: .
+            image: super-bowling
+          - name: api
+            context: ./api
+            image: super-bowling-api
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,29 +66,38 @@ jobs:
       - name: Build (local, pour vérification + scan)
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ${{ matrix.context }}
           push: false
           load: true
-          tags: super-bowling:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: ${{ matrix.image }}:ci
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
       - name: Scan de vulnérabilités (Trivy)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: super-bowling:ci
+          image-ref: ${{ matrix.image }}:ci
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
 
   publish:
-    name: Build & push sur GHCR
+    name: Build & push sur GHCR (${{ matrix.name }})
     needs: [ build, secrets-scan ]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    strategy:
+      matrix:
+        include:
+          - name: web
+            context: .
+            image: super-bowling
+          - name: api
+            context: ./api
+            image: super-bowling-api
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -97,7 +116,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}
           tags: |
             type=raw,value=latest
             type=sha,format=short
@@ -105,9 +124,9 @@ jobs:
       - name: Build & push
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ${{ matrix.context }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
