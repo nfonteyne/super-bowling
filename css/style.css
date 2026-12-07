@@ -459,8 +459,7 @@ section{
   margin: 0 auto 1.5rem;
 }
 
-.register-form input[type="text"],
-.register-form select{
+.register-form input[type="text"]{
   background: var(--bg-panel);
   border: 1px solid rgba(255,255,255,.12);
   border-radius: 999px;
@@ -474,8 +473,7 @@ section{
 
 .register-form input[type="text"]::placeholder{ color: var(--text-dim); }
 
-.register-form input:focus,
-.register-form select:focus{
+.register-form input:focus{
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
 }

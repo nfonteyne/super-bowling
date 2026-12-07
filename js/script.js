@@ -64,9 +64,6 @@ const participantsWall = document.getElementById('participants-wall');
 const participantsEmpty = document.getElementById('participants-empty');
 const registerForm = document.getElementById('register-form');
 const regNameInput = document.getElementById('reg-name');
-const regTeamSelect = document.getElementById('reg-team-select');
-const regNewTeamInput = document.getElementById('reg-new-team');
-const regTeamMottoInput = document.getElementById('reg-team-motto');
 const regMessage = document.getElementById('reg-message');
 
 async function fetchJSON(url, options) {
@@ -119,44 +116,9 @@ function renderParticipants(participants) {
   participants.forEach((p) => {
     const tag = document.createElement('span');
     tag.className = 'tag';
-    tag.textContent = `✅ ${p.name} — ${p.team_name}`;
+    tag.textContent = `✅ ${p.name} — ${p.team_name || 'équipe à venir'}`;
     participantsWall.appendChild(tag);
   });
-}
-
-function toggleNewTeamInput() {
-  if (!regTeamSelect || !regNewTeamInput) return;
-  const isCreating = regTeamSelect.value === '';
-  regNewTeamInput.hidden = !isCreating;
-  regNewTeamInput.required = isCreating;
-  if (!isCreating) regNewTeamInput.value = '';
-
-  if (regTeamMottoInput) {
-    regTeamMottoInput.hidden = !isCreating;
-    if (!isCreating) regTeamMottoInput.value = '';
-  }
-}
-
-function populateTeamSelect(teams) {
-  if (!regTeamSelect) return;
-  const previousValue = regTeamSelect.value;
-
-  regTeamSelect.innerHTML = '';
-  const createOption = document.createElement('option');
-  createOption.value = '';
-  createOption.textContent = '+ Créer une nouvelle équipe';
-  regTeamSelect.appendChild(createOption);
-
-  teams.forEach((team) => {
-    const option = document.createElement('option');
-    option.value = String(team.id);
-    option.textContent = `${team.name} (${team.member_count})`;
-    regTeamSelect.appendChild(option);
-  });
-
-  const stillExists = Array.from(regTeamSelect.options).some((o) => o.value === previousValue);
-  regTeamSelect.value = stillExists ? previousValue : '';
-  toggleNewTeamInput();
 }
 
 async function refreshAll() {
@@ -167,7 +129,6 @@ async function refreshAll() {
     ]);
     renderTeams(teams, participants);
     renderParticipants(participants);
-    populateTeamSelect(teams);
   } catch (err) {
     console.error('Chargement équipes/participants impossible :', err);
   }
@@ -181,10 +142,6 @@ function showRegMessage(text, isError) {
   regMessage.classList.toggle('reg-message-success', !isError);
 }
 
-if (regTeamSelect) {
-  regTeamSelect.addEventListener('change', toggleNewTeamInput);
-}
-
 if (registerForm) {
   registerForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -195,20 +152,6 @@ if (registerForm) {
       return;
     }
 
-    const payload = { name };
-    if (regTeamSelect.value === '') {
-      const newTeamName = regNewTeamInput.value.trim();
-      if (!newTeamName) {
-        showRegMessage('Donne un nom à ta nouvelle équipe.', true);
-        return;
-      }
-      payload.newTeamName = newTeamName;
-      const teamMotto = regTeamMottoInput ? regTeamMottoInput.value.trim() : '';
-      if (teamMotto) payload.teamMotto = teamMotto;
-    } else {
-      payload.teamId = Number(regTeamSelect.value);
-    }
-
     const submitButton = registerForm.querySelector('button[type="submit"]');
     submitButton.disabled = true;
 
@@ -216,14 +159,10 @@ if (registerForm) {
       await fetchJSON('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ name }),
       });
       showRegMessage('Inscription validée, à toi de jouer 🎳', false);
       regNameInput.value = '';
-      regNewTeamInput.value = '';
-      if (regTeamMottoInput) regTeamMottoInput.value = '';
-      regTeamSelect.value = '';
-      toggleNewTeamInput();
       refreshAll();
     } catch (err) {
       showRegMessage(err.message, true);

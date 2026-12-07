@@ -3,6 +3,8 @@ services:
     image: postgres:16-alpine
     container_name: super-bowling-db
     restart: unless-stopped
+    networks:
+      - internal
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-bowling}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -21,6 +23,10 @@ services:
     container_name: super-bowling-api
     restart: unless-stopped
     pull_policy: always
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    networks:
+      - internal
     environment:
       PGHOST: db
       PGPORT: 5432
@@ -36,10 +42,21 @@ services:
     container_name: super-bowling
     restart: unless-stopped
     pull_policy: always
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    networks:
+      - traefik-proxy
+      - internal
+    expose:
+      - 80
     depends_on:
       - api
-    ports:
-      - "8080:80"
+
+networks:
+  traefik-proxy:
+    external: true
+  internal:
+    driver: bridge
 
 volumes:
   db-data:
