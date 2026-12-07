@@ -31,6 +31,12 @@ async function waitForDatabase(retries = 20, delayMs = 1500) {
   throw new Error('Impossible de se connecter à la base de données après plusieurs tentatives.');
 }
 
+// init.sql ne tourne qu'au premier démarrage du volume Postgres : sur un volume existant
+// (créé quand team_id était NOT NULL), il faut migrer la colonne nous-mêmes au démarrage.
+async function runMigrations() {
+  await pool.query('ALTER TABLE participants ALTER COLUMN team_id DROP NOT NULL');
+}
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
 });
@@ -86,6 +92,7 @@ app.post('/api/register', async (req, res) => {
 });
 
 waitForDatabase()
+  .then(runMigrations)
   .then(() => {
     app.listen(PORT, () => {
       console.log(`API en écoute sur le port ${PORT}`);
